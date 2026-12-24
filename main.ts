@@ -39,20 +39,24 @@ const outputDir: string = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
 // The names are sorted first, so the id never depends on the order the directory lists.
 const names: string[] = fs.readdirSync(inputDir).sort();
 let id = '';
+let file = '';
 for (const name of names) {
   if (name.length > 3 && name.endsWith('.in')) {
     id = name.slice(0, -3);
+    file = name;
     break;
   }
 }
-if (id === '' && names.length > 0) {
-  // No <id>.in at all: fall back to the first file there, without its extension.
-  const only = names[0];
-  const dot = only.lastIndexOf('.');
-  id = dot > 0 ? only.slice(0, dot) : only;
+if (file === '' && names.length > 0) {
+  // No <id>.in at all: read the first file there, and answer under its name without
+  // its extension. The name to read is kept apart from the id to answer under, so the
+  // fallback reads the file that is really there rather than an <id>.in that is not.
+  file = names[0];
+  const dot = file.lastIndexOf('.');
+  id = dot > 0 ? file.slice(0, dot) : file;
 }
 
-const buf = fs.readFileSync(`${inputDir}/${id}.in`);
+const buf = fs.readFileSync(`${inputDir}/${file}`);
 const len = buf.length;
 let p = 0;
 
